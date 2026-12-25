@@ -1,0 +1,17 @@
+<!doctype html><html lang="en" class="dark"><head><meta charset="UTF-8"/><title>PipelineGuardian — CI/CD Governance</title><script src="https://cdn.tailwindcss.com"></script></head>
+<body class="bg-slate-950 text-slate-100 min-h-screen"><header class="border-b border-slate-800 bg-slate-900 px-6 py-4"><h1 class="font-bold text-lg text-violet-400">PipelineGuardian</h1><p class="text-xs text-slate-400">Offline GitHub Actions Workflow Policy Reviewer</p></header>
+<main class="max-w-5xl mx-auto p-6 space-y-4">
+<textarea id="wf" rows="9" class="w-full rounded-xl bg-slate-900 border border-slate-700 p-4 font-mono text-xs">name: CI
+on: [pull_request_target]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@main</textarea>
+<button onclick="run()" class="bg-violet-500 hover:bg-violet-400 text-white px-5 py-2 rounded-lg text-xs font-semibold">Review Workflow</button>
+<div id="out" class="space-y-2 text-xs"></div>
+</main>
+<script>
+async function run(){const r=await fetch('/api/review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({workflow_yaml:wf.value})}).then(x=>x.json());out.innerHTML=`<div class="rounded-xl border border-slate-800 bg-slate-900 p-4"><b>Governance Score: ${r.score}/100</b> • Findings: ${r.finding_count}</div>`+r.findings.map(f=>`<div class="rounded-lg border border-slate-800 bg-slate-900 p-3"><span class="font-mono text-violet-400">${f.rule} [${f.severity.toUpperCase()}]</span> <b>${f.issue}</b><div class="text-slate-400 mt-1">Fix: ${f.remediation}</div></div>`).join('');}
+run();
+</script></body></html>
